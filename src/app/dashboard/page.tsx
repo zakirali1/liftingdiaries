@@ -1,11 +1,5 @@
 import Link from "next/link";
-import {
-  format,
-  formatDuration,
-  intervalToDuration,
-  isValid,
-  parse,
-} from "date-fns";
+import { format, isValid, parse } from "date-fns";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +10,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { getWorkoutsForDate } from "@/data/workouts";
 import { DatePicker } from "./date-picker";
 
@@ -72,32 +74,68 @@ export default async function DashboardPage({
                 <Card key={workout.id} size="sm">
                   <CardHeader>
                     <CardTitle>{workout.name ?? "Untitled workout"}</CardTitle>
-                    <CardDescription>
-                      {workout.completedAt
-                        ? formatDuration(
-                            intervalToDuration({
-                              start: workout.startedAt,
-                              end: workout.completedAt,
-                            }),
-                            { format: ["hours", "minutes"] },
-                          ) || "Under a minute"
-                        : "In progress"}
-                    </CardDescription>
                   </CardHeader>
-                  <CardContent className="flex gap-2">
-                    <Badge variant="secondary">
-                      {workout.exerciseCount} exercises
-                    </Badge>
-                    <Badge variant="secondary">{workout.setCount} sets</Badge>
-                    <Button
-                      className="ml-auto"
-                      variant="outline"
-                      size="sm"
-                      nativeButton={false}
-                      render={<Link href={`/dashboard/workout/${workout.id}`} />}
-                    >
-                      Edit
-                    </Button>
+                  <CardContent className="flex flex-col gap-3">
+                    {workout.exercises.length > 0 && (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Exercise</TableHead>
+                            <TableHead>Sets</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {workout.exercises.map((exercise) => (
+                            <TableRow key={exercise.id}>
+                              <TableCell className="font-medium">
+                                {exercise.name}
+                              </TableCell>
+                              <TableCell>
+                                {exercise.sets.length === 0 ? (
+                                  <span className="text-muted-foreground">
+                                    No sets
+                                  </span>
+                                ) : (
+                                  <div className="flex flex-wrap gap-1">
+                                    {exercise.sets.map((set) => (
+                                      <Badge
+                                        key={set.id}
+                                        variant={
+                                          set.isWarmup ? "outline" : "secondary"
+                                        }
+                                      >
+                                        {set.weightKg === null
+                                          ? "BW"
+                                          : `${set.weightKg} kg`}{" "}
+                                        × {set.reps}
+                                        {set.isWarmup && " (warm-up)"}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                    <div className="flex gap-2">
+                      <Badge variant="secondary">
+                        {workout.exerciseCount} exercises
+                      </Badge>
+                      <Badge variant="secondary">{workout.setCount} sets</Badge>
+                      <Button
+                        className="ml-auto"
+                        variant="outline"
+                        size="sm"
+                        nativeButton={false}
+                        render={
+                          <Link href={`/dashboard/workout/${workout.id}`} />
+                        }
+                      >
+                        Edit
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))

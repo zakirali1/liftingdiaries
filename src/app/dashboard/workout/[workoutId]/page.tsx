@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
+import { getExercises } from "@/data/exercises";
 import { getWorkout } from "@/data/workouts";
 import { EditWorkoutForm } from "./edit-workout-form";
+import { WorkoutExercises } from "./workout-exercises";
 
 export default async function EditWorkoutPage({
   params,
@@ -15,6 +17,8 @@ export default async function EditWorkoutPage({
   const workout = await getWorkout(id);
   if (!workout) notFound();
 
+  const catalog = await getExercises();
+
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-6 p-6">
       <EditWorkoutForm
@@ -23,6 +27,11 @@ export default async function EditWorkoutPage({
           name: workout.name,
           startedAt: workout.startedAt,
         }}
+      />
+      <WorkoutExercises
+        workoutId={workout.id}
+        workoutExercises={workout.workoutExercises}
+        catalog={catalog}
       />
     </main>
   );
