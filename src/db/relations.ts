@@ -22,6 +22,7 @@ export const relations = defineRelations(schema, (r) => ({
     exercise: r.one.exercises({
       from: r.workoutExercises.exerciseId,
       to: r.exercises.id,
+      optional: false,
     }),
     sets: r.many.sets({
       from: r.workoutExercises.id,

@@ -42,7 +42,11 @@ type SetDraft = { weight: string; reps: string; isWarmup: boolean };
 
 const emptyDraft: SetDraft = { weight: "", reps: "", isWarmup: false };
 
-function parseDraft(draft: SetDraft) {
+type ParsedDraft =
+  | { error: string }
+  | { reps: number; weightKg: number | null; isWarmup: boolean };
+
+function parseDraft(draft: SetDraft): ParsedDraft {
   const reps = Number(draft.reps);
   const weightKg = draft.weight.trim() === "" ? null : Number(draft.weight);
 
